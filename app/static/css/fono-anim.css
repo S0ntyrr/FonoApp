@@ -72,3 +72,39 @@
 @keyframes fono-mic-late { 0%, 100% { box-shadow: 0 0 0 0 #e5393566; } 50% { box-shadow: 0 0 0 10px #e5393500; } }
 /* Íconos sobre botones de color: en blanco para que se vean */
 .fono-gran-boton:not(.secundario):not(.fono-saltar) .fono-emoji[data-icono="altavoz"] :is(path, g) { fill: #fff; stroke: #fff; }
+
+/* ── Praxias por tipo: tarjetas con el niño y video ── */
+.fono-elige-tipo{display:flex;flex-direction:column;align-items:center;gap:10px}
+.fono-tipos-praxia{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;width:100%}
+.fono-tipos-praxia button{display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid var(--c);background:var(--s);border-radius:22px;padding:8px 8px 10px;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 45%,transparent);transition:transform .08s,box-shadow .08s;font-family:inherit;animation:fono-ui-entra .45s cubic-bezier(.25,1.3,.5,1) both}
+.fono-tipos-praxia button:nth-child(2){animation-delay:.06s}.fono-tipos-praxia button:nth-child(3){animation-delay:.12s}.fono-tipos-praxia button:nth-child(4){animation-delay:.18s}.fono-tipos-praxia button:nth-child(5){animation-delay:.24s}
+.fono-tipos-praxia button:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 45%,transparent)}
+.fono-tipo-img svg{width:min(120px,30vw);height:auto;display:block;border-radius:16px}
+.fono-tipos-praxia strong{color:#1d3b53;font-size:.95rem}
+.fono-tipos-praxia small{color:var(--c);font-weight:800;font-size:.74rem}
+.fono-praxias-cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fono-praxias-cats button{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--c)!important;background:#fff;border-radius:999px;padding:2px 10px 2px 3px;font-weight:700;color:#1d3b53}
+.fono-praxias-cats button.activo{background:var(--s)}
+.fono-cat-mini svg{width:30px;height:30px;border-radius:50%;display:block}
+.fono-praxia-video{display:flex;flex-direction:column;align-items:center;gap:8px;border-top:6px solid var(--c)}
+.fono-praxia-tipo{background:var(--s);color:var(--c);border:2px solid var(--c);border-radius:999px;padding:2px 12px;font-weight:800;font-size:.8rem}
+#fono-video-praxia{width:100%}
+.fono-praxia-pasos{display:flex;align-items:center;gap:8px;margin-top:4px}
+.fono-praxia-pasos .paso{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#f1f5f9;border:3px solid #dbe4ee;opacity:.55;transition:all .3s}
+.fono-praxia-pasos .paso b{position:absolute;top:-6px;right:-6px;background:#2e6f9e;color:#fff;border-radius:50%;width:20px;height:20px;font-size:.7rem;display:grid;place-items:center}
+.fono-praxia-pasos .paso.activo{opacity:1;background:var(--s);border-color:var(--c);transform:scale(1.08)}
+.fono-praxia-pasos .flecha{color:#9fb3c6;font-weight:800}
+.fono-pronuncia-card.fono-elige-tipo,.fono-pronuncia-card.fono-praxia-video{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+.fono-tipos-praxia{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fono-tipos-praxia button:last-child:nth-child(odd){grid-column:1 / -1}
+@media (min-width:700px){.fono-tipos-praxia{grid-template-columns:repeat(5,minmax(0,1fr))}.fono-tipos-praxia button:last-child:nth-child(odd){grid-column:auto}}
+.fono-ruta-juegos .fono-praxias-letras.fono-praxias-cats{display:flex!important;grid-template-columns:none}
+.fono-ruta-juegos .fono-praxias-cats button{font-size:.78rem!important;min-height:36px!important;width:auto!important;padding:2px 10px 2px 3px!important;border-radius:999px!important;color:#1d3b53!important}
+.fono-ruta-juegos .fono-praxias-cats button.activo{background:var(--s)!important;color:#1d3b53!important;border-color:var(--c)!important}
+.fono-ruta-juegos .fono-praxias-letras.fono-praxias-cats[hidden]{display:none!important}
+.fono-praxia-estrellas{display:flex;align-items:flex-end;gap:6px}
+.fono-praxia-estrellas svg{animation:fono-ui-entra .5s cubic-bezier(.3,1.6,.5,1) both}
+.fono-praxia-estrellas svg:nth-child(2){animation-delay:.15s}.fono-praxia-estrellas svg:nth-child(3){animation-delay:.3s}
+.fono-praxia-fin-nino svg{border-radius:24px;display:block;animation:fono-praxia-salta 1.2s ease-in-out infinite}
+@keyframes fono-praxia-salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.fono-praxia-descarga{font-size:.75rem;color:#58738a;text-decoration:underline}
