@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block contenido %}
 <section class="pantalla-movil" style="padding:14px;max-width:900px">
- <a class="fono-enlace" href="/doctor/home">← Panel médico</a>
+ <a class="fono-enlace" href="/doctor/home">Panel médico</a>
  <h1>🎧 Audios por intento</h1>
  <p>Se conserva una evidencia por intento registrado. La revisión auditiva la realiza el profesional; el puntaje solo representa avance en el juego. Si no se grabó voz, aparece «Sin grabación».</p>
  <form method="get" action="/doctor/grabaciones" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -24,7 +24,7 @@
  </article>
  {% else %}<p>Sin intentos registrados para los pacientes seleccionados.</p>{% endfor %}
 <nav aria-label="Navegar por intentos" class="fono-panel-links">
- {% if pagina > 1 %}<a href="/doctor/grabaciones?paciente_email={{ paciente_email_sel | urlencode }}&pagina={{ pagina-1 }}&pagina_pendientes={{ pagina_pendientes }}">← Intentos anteriores</a>{% endif %}
+ {% if pagina > 1 %}<a href="/doctor/grabaciones?paciente_email={{ paciente_email_sel | urlencode }}&pagina={{ pagina-1 }}&pagina_pendientes={{ pagina_pendientes }}">Intentos anteriores</a>{% endif %}
  <span>Intentos · página {{ pagina }}</span>
  {% if mas_intentos %}<a href="/doctor/grabaciones?paciente_email={{ paciente_email_sel | urlencode }}&pagina={{ pagina+1 }}&pagina_pendientes={{ pagina_pendientes }}">Ver más intentos →</a>{% endif %}
 </nav>
@@ -38,7 +38,7 @@
  </article>
 {% else %}<p>No hay grabaciones sin actividad vinculada.</p>{% endfor %}
 <nav aria-label="Navegar por grabaciones sin finalizar" class="fono-panel-links">
- {% if pagina_pendientes > 1 %}<a href="/doctor/grabaciones?paciente_email={{ paciente_email_sel | urlencode }}&pagina={{ pagina }}&pagina_pendientes={{ pagina_pendientes-1 }}">← Audios anteriores</a>{% endif %}
+ {% if pagina_pendientes > 1 %}<a href="/doctor/grabaciones?paciente_email={{ paciente_email_sel | urlencode }}&pagina={{ pagina }}&pagina_pendientes={{ pagina_pendientes-1 }}">Audios anteriores</a>{% endif %}
  <span>Audios sin finalizar · página {{ pagina_pendientes }}</span>
  {% if mas_pendientes %}<a href="/doctor/grabaciones?paciente_email={{ paciente_email_sel | urlencode }}&pagina={{ pagina }}&pagina_pendientes={{ pagina_pendientes+1 }}">Ver más audios →</a>{% endif %}
 </nav>

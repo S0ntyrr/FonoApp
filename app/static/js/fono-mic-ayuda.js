@@ -46,7 +46,7 @@
       <rect x="160" y="30" width="32" height="64" rx="7" fill="#2f3b4c"/><rect x="164" y="36" width="24" height="46" rx="3" fill="#bfe3ff"/><circle cx="176" cy="88" r="3.5" fill="#ffca28"/>
     </svg>`;
   const CHECK = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2bb673"/><path d="M13 25 L21 33 L36 16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const AJUSTES = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#cfe3f2" stroke-width="2"/><path d="M14 18h20M14 30h20" stroke="#2e6f9e" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="18" r="4.5" fill="#ffca28" stroke="#2e6f9e" stroke-width="2.5"/><circle cx="29" cy="30" r="4.5" fill="#2bb673" stroke="#2e6f9e" stroke-width="2.5"/></svg>`;
+  const AJUSTES = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#eaf5ff" stroke="#cfe3f2" stroke-width="2"/><rect x="18" y="9" width="12" height="20" rx="6" fill="#2e6f9e"/><path d="M13 23 Q13 35 24 35 Q35 35 35 23" fill="none" stroke="#2e6f9e" stroke-width="3" stroke-linecap="round"/><path d="M24 35 V40 M18 40 H30" stroke="#2e6f9e" stroke-width="3" stroke-linecap="round"/></svg>`;
 
   function css() {
     if (document.getElementById('fm-css')) return;
@@ -94,8 +94,8 @@
     if (!document.body) { document.addEventListener('DOMContentLoaded', montar, { once: true }); return; }
     css();
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'fm-adulto'; btn.setAttribute('aria-label', 'Ajustes del micrófono para el adulto');
-    btn.innerHTML = `${AJUSTES}<span>Adulto</span>`;
+    btn.type = 'button'; btn.className = 'fm-adulto'; btn.setAttribute('aria-label', 'Ajustes del micrófono (para el adulto)');
+    btn.innerHTML = `${AJUSTES}<span>Micrófono</span>`;
     const panel = document.createElement('div');
     panel.className = 'fm-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog');
     panel.innerHTML = `
@@ -115,7 +115,7 @@
     if (barra) { btn.classList.add('fm-en-barra'); barra.appendChild(btn); document.body.append(panel, ok, pista, toast); }
     else document.body.append(btn, panel, ok, pista, toast);
     ui = { btn, panel, ok, pista, toast, chk: panel.querySelector('.fm-check input'), barra: panel.querySelector('.fm-barra i'), nivel: panel.querySelector('.fm-nivel'), nota: panel.querySelector('.fm-nota') };
-    btn.addEventListener('click', () => { panel.hidden = !panel.hidden; pintarRuido(); });
+    btn.addEventListener('click', () => { if (btn.classList.contains('fm-en-fila')) { const r = btn.getBoundingClientRect(); panel.style.top = Math.max(10, r.bottom + 8) + 'px'; } panel.hidden = !panel.hidden; pintarRuido(); });
     panel.querySelector('.fm-x').addEventListener('click', () => panel.hidden = true);
     panel.querySelector('.fm-medir').addEventListener('click', async e => {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Escuchando…';

@@ -69,7 +69,7 @@
     </div>
 
     <div style="margin-top:1rem; text-align:center;">
-        <a href="/juegos/fonacion" class="boton-rojo-borde" style="display:inline-block; padding:0.5rem 1.2rem; text-decoration:none; border-radius:4px;">← Volver</a>
+        <a href="/juegos/fonacion" class="boton-rojo-borde" style="display:inline-block; padding:0.5rem 1.2rem; text-decoration:none; border-radius:4px;">Volver</a>
     </div>
 </section>
 
@@ -102,8 +102,12 @@
 }
 #partitura-canvas {
     flex: 1;
+    min-width: 0;          /* el canvas mide 340 px: sin esto empuja la página de lado en celulares */
+    width: 100%;
+    height: auto;
     border-radius: 6px;
 }
+.flauta-container { flex: 0 0 auto; }
 .nota-actual {
     text-align: center;
     font-size: 1.8rem;

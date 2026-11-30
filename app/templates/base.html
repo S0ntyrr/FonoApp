@@ -241,10 +241,10 @@ async function subirEvidenciaAudio(blob, categoria, juego) {
         const widget = document.createElement('div');
         widget.className = 'fono-volume-widget control-volume';
         widget.innerHTML = `
-            <div class="fono-volume-head">
-                <span>🔊 Volumen</span>
+            <label class="fono-volume-head" for="fono-volume-slider">
+                <span class="fono-vol-ico">🔊</span><span class="fono-vol-txt">Volumen</span>
                 <strong id="fono-volume-value">${Math.round(valor * 100)}%</strong>
-            </div>
+            </label>
             <input id="fono-volume-slider" type="range" min="0" max="100" value="${Math.round(valor * 100)}" />
         `;
 widget.style.cssText = 'background:#ffffff;border:1px solid #f1d4d4;box-shadow:0 5px 18px rgba(0,0,0,0.16);';        const esMovil = window.matchMedia('(max-width: 768px)').matches;
@@ -622,11 +622,12 @@ btnContinuar.style.cssText = 'position:fixed;right:20px;bottom:14px;width:auto;p
     <script src="/static/js/fono-nivel.js?v=1"></script>
     <script src="/static/js/fono-boca-real.js?v=4"></script>
     <link rel="stylesheet" href="/static/css/fono-anim.css?v=7" />
-    <link rel="stylesheet" href="/static/css/fono-juegos-ui.css?v=1" />
+    <link rel="stylesheet" href="/static/css/fono-juegos-ui.css?v=3" />
     <script defer src="/iconos.js?v=3"></script>
     <script defer src="/static/js/fono-emoji.js?v=1"></script>
     <script defer src="/static/js/fono-guia-juegos.js?v=6"></script>
-    {% if request.url.path.startswith('/juegos') %}<script src="/static/js/fono-mic-ayuda.js?v=2"></script>{% endif %}
+    {% if request.url.path.startswith('/juegos') %}<script defer src="/static/js/fono-movil.js?v=2"></script>{% endif %}
+    {% if request.url.path.startswith('/juegos') %}<script src="/static/js/fono-mic-ayuda.js?v=3"></script>{% endif %}
 </head>
 <body class="fondo-blanco{% if request.url.path.startswith('/juegos') %} fono-ruta-juegos{% elif request.url.path.startswith('/doctor') %} fono-panel-medico{% elif request.url.path.startswith('/admin') %} fono-panel-admin{% elif request.url.path.startswith('/paciente') %} fono-panel-paciente{% endif %}">
     <div class="contenedor-principal">

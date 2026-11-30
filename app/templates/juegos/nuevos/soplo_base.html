@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block contenido %}
-<link rel="stylesheet" href="/static/css/fono-juegos-soplo.css?v=3" />
+<link rel="stylesheet" href="/static/css/fono-juegos-soplo.css?v=4" />
 <section class="soplo-juego" data-juego="{{ juego }}">
   <div class="soplo-barra">
     <a href="/juegos/respiracion" class="soplo-volver" aria-label="Volver a respiración">
@@ -36,6 +36,6 @@
   <p class="soplo-estado" id="soplo-estado" role="status" aria-live="polite"></p>
 </section>
 <script src="/static/js/fono-soplo-detector.js?v=3"></script>
-<script src="/static/js/fono-soplo-ui.js?v=3"></script>
+<script src="/static/js/fono-soplo-ui.js?v=4"></script>
 <script src="/static/js/{{ script }}?v=3"></script>
 {% endblock %}

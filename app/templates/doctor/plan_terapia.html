@@ -2,7 +2,7 @@
 {% block contenido %}
 <section class="plan-medico">
   <div class="plan-cabecera">
-    <a href="/doctor/pacientes/{{ paciente._id }}" class="plan-volver">← {{ paciente.nombre or paciente.email }}</a>
+    <a href="/doctor/pacientes/{{ paciente._id }}" class="plan-volver">{{ paciente.nombre or paciente.email }}</a>
     <h1>{{ icono('mapa', 34) }} Plan de terapia</h1>
     <p>Define cuánta práctica necesita y qué trabaja. Los juegos del día del niño se arman solos con este plan.</p>
   </div>

@@ -49,7 +49,7 @@
   label.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px';
   visual.append(demo,label);
   const nav=document.createElement('div');nav.className='fono-guias-botones';
-  const back=document.createElement('button');back.type='button';back.textContent='← Antes';
+  const back=document.createElement('button');back.type='button';back.textContent='Antes';
   const sound=document.createElement('button');sound.type='button';sound.innerHTML=svg('altavoz',20)+' Escuchar ejemplo';
   sound.style.cssText='display:inline-flex;align-items:center;gap:6px';
   const next=document.createElement('button');next.type='button';next.textContent='Siguiente →';

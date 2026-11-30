@@ -231,8 +231,8 @@ window.FonoSoploUI = (function () {
     const barra = document.querySelector('.soplo-barra'), controles = document.querySelector('.soplo-controles');
     if (!barra || !controles) return;
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'sui-adulto-btn'; btn.setAttribute('aria-label', 'Ajustes para el adulto');
-    btn.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#cfe3f2" stroke-width="2"/><path d="M14 18h20M14 30h20" stroke="#2e6f9e" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="18" r="4.5" fill="#ffca28" stroke="#2e6f9e" stroke-width="2.5"/><circle cx="29" cy="30" r="4.5" fill="#2bb673" stroke="#2e6f9e" stroke-width="2.5"/></svg><span>Adulto</span>`;
+    btn.type = 'button'; btn.className = 'sui-adulto-btn'; btn.setAttribute('aria-label', 'Ajustes del micrófono (para el adulto)');
+    btn.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#cfe3f2" stroke-width="2"/><path d="M14 18h20M14 30h20" stroke="#2e6f9e" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="18" r="4.5" fill="#ffca28" stroke="#2e6f9e" stroke-width="2.5"/><circle cx="29" cy="30" r="4.5" fill="#2bb673" stroke="#2e6f9e" stroke-width="2.5"/></svg><span>Micrófono</span>`;
     barra.appendChild(btn);
     const panel = document.createElement('div');
     panel.className = 'sui-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Ajustes del micrófono');

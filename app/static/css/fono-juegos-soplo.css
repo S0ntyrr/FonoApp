@@ -216,3 +216,15 @@
   .sui-panel-fila{grid-template-columns:92px 1fr 46px}
 }
 @media (prefers-reduced-motion:reduce){.sui-mic,.sui-ondas-oir path,.sui-puntos-oir span,.sui-cerca-svg path{animation:none}}
+/* Celulares de 360 px: la barra superior (volver, título, niveles, micrófono) cabe sin salirse */
+.soplo-barra { min-width: 0; }
+.soplo-titulo { min-width: 0; overflow: hidden; }
+@media (max-width: 400px) {
+  .soplo-barra { gap: 6px; }
+  .soplo-volver svg { width: 40px; height: 40px; }
+  .soplo-titulo svg { height: 30px; }
+  .soplo-niveles { gap: 4px; }
+  .soplo-niveles button { min-width: 36px; height: 38px; padding: 0 5px; border-width: 2px; }
+  .soplo-niveles .punto { width: 9px; height: 9px; }
+  .sui-adulto-btn svg { width: 34px; height: 34px; }
+}

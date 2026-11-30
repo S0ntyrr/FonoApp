@@ -50,3 +50,83 @@ body.fono-ruta-juegos .btn-volver-cat { min-height: 38px; display: inline-flex; 
   body.fono-ruta-juegos .resultado-card { animation: none; }
   body.fono-ruta-juegos .juego-card:hover .juego-icono { transform: none; }
 }
+
+/* ── Barra inferior única de los juegos (fono-movil.js) ─────────────────── */
+html.con-fono-dock body { padding-bottom: calc(var(--fono-dock-h, 64px) + 14px) !important; }
+#fono-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500;
+  background: rgba(255, 255, 255, .96); backdrop-filter: blur(6px);
+  border-top: 1px solid #e3ebf3; box-shadow: 0 -4px 16px rgba(30, 60, 90, .08);
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+#fono-dock .fd-fila { display: flex; align-items: center; gap: 8px; max-width: 980px; margin: 0 auto; }
+#fono-dock .fd-izq { flex: 0 1 auto; min-width: 0; }
+#fono-dock .fd-centro { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+#fono-dock .fd-der { flex: 0 0 auto; }
+#fono-dock .fd-meta { display: flex; justify-content: center; margin: 0 auto 4px; max-width: 980px; }
+#fono-dock .fd-meta[hidden] { display: none; }
+/* Cada control pierde su posición flotante dentro de la barra */
+#fono-dock .fono-volume-widget, #fono-dock .fono-evidencia-widget, #fono-dock .fn-indicador, #fono-dock .btn-continuar-global {
+  position: static !important; left: auto !important; right: auto !important; bottom: auto !important; top: auto !important;
+  margin: 0 !important; box-shadow: none !important; transform: none !important; z-index: auto !important;
+}
+#fono-dock .btn-continuar-global { padding: 10px 16px !important; font-size: .92rem !important; white-space: nowrap; }
+#fono-dock .fono-volume-widget { display: flex !important; align-items: center; gap: 6px; width: auto !important; max-width: none !important;
+  padding: 4px 8px !important; border-radius: 999px !important; border: 1px solid #e3ebf3 !important; background: #f7fbff !important; }
+#fono-dock .fono-volume-head { display: flex; align-items: center; gap: 4px; margin: 0; font-size: .8rem; white-space: nowrap; }
+#fono-dock .fono-volume-widget input[type=range] { width: 96px; margin: 0; }
+#fono-dock .fono-evidencia-widget { flex-direction: row !important; align-items: center; gap: 6px; max-width: none !important; padding: 0 !important; border: 0 !important; background: none !important; }
+#fono-dock .fono-evidencia-widget button { padding: 8px 10px; font-size: .8rem; white-space: nowrap; border-radius: 999px; }
+#fono-dock .fono-evidencia-widget small { max-width: 110px; line-height: 1.15; text-align: left; }
+#fono-dock .fn-indicador { max-width: 100% !important; padding: 3px 10px !important; border-width: 2px !important; }
+@media (max-width: 560px) {
+  #fono-dock { padding-left: 8px; padding-right: 8px; }
+  #fono-dock .fd-fila { gap: 6px; }
+  #fono-dock .fono-volume-head > span:not(:first-child), #fono-dock .fono-volume-head strong, #fono-dock .fono-evidencia-widget small { display: none; }
+  #fono-dock .fono-volume-widget input[type=range] { width: 64px; }
+  #fono-dock .btn-continuar-global { padding: 9px 12px !important; font-size: .86rem !important; }
+}
+/* Lo que flota sobre la barra respeta su alto */
+html.con-fono-dock .fm-ok { bottom: calc(var(--fono-dock-h, 64px) + 12px) !important; }
+html.con-fono-dock .fm-toast { bottom: calc(var(--fono-dock-h, 64px) + 70px) !important; }
+
+/* ── Ayuda para el adulto: botón visible + tarjeta ──────────────────────── */
+.fono-barra-adulto { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.fa-boton {
+  flex: 1 1 220px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; font-family: inherit;
+  background: #fff6d6; border: 2px solid #ffc83d; border-radius: 18px; padding: 8px 12px; color: #5b4300;
+  box-shadow: 0 4px 0 #f0b21a; transition: transform .08s, box-shadow .08s; animation: fa-llama 1.6s ease-in-out 3;
+}
+.fa-boton:active { transform: translateY(3px); box-shadow: 0 1px 0 #f0b21a; }
+.fa-boton-ico svg { width: 40px; height: 40px; display: block; }
+.fa-boton-txt { display: flex; flex-direction: column; flex: 1; line-height: 1.2; }
+.fa-boton-txt b { font-size: .98rem; color: #4a3600; }
+.fa-boton-txt small { font-size: .78rem; color: #7a5b00; }
+.fa-boton-flecha { font-size: 1.8rem; line-height: 1; color: #c48a00; font-weight: 700; }
+@keyframes fa-llama { 0%, 100% { box-shadow: 0 4px 0 #f0b21a, 0 0 0 0 rgba(255, 200, 61, .55); } 50% { box-shadow: 0 4px 0 #f0b21a, 0 0 0 10px rgba(255, 200, 61, 0); } }
+.fono-barra-adulto .fm-adulto.fm-en-fila { position: static !important; flex: 0 0 auto; box-shadow: none; border: 2px solid #cfe3f2; background: #fff; padding: 6px 12px 6px 6px; min-height: 52px; border-radius: 18px; }
+.fa-modal { position: fixed; inset: 0; z-index: 10060; background: rgba(20, 40, 60, .45); display: flex; align-items: flex-end; justify-content: center; padding: 0; animation: fa-fondo .2s ease both; }
+.fa-modal[hidden] { display: none; }
+.fa-hoja { background: #fff; width: min(620px, 100%); max-height: 86vh; display: flex; flex-direction: column; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .2); animation: fa-sube .28s cubic-bezier(.25, 1.2, .5, 1) both; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.fa-cab { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid #f0e6c4; background: #fff9e6; border-radius: 24px 24px 0 0; }
+.fa-cab h2 { flex: 1; margin: 0; font-size: 1.1rem; color: #4a3600; }
+.fa-ico svg { width: 42px; height: 42px; display: block; }
+.fa-x { border: none; background: #f3ead0; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem; color: #6b5200; }
+.fa-cuerpo { overflow: auto; padding: 12px 18px; font-size: .95rem; line-height: 1.5; color: #263b50; }
+.fa-cuerpo details.fa-detalle { border: 0 !important; background: none !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+.fa-cuerpo details.fa-detalle > summary { display: none; }
+.fa-sub { font-size: .95rem; margin: 12px 0 4px; color: #4a3600; }
+.fa-entendido { margin: 8px 16px 16px; border: none; border-radius: 16px; padding: 14px; font-size: 1.05rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #2bb673, #1f9a5e); box-shadow: 0 4px 0 #167a49; cursor: pointer; font-family: inherit; }
+html.fa-abierta, html.fa-abierta body { overflow: hidden; }
+@keyframes fa-sube { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fa-fondo { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 700px) { .fa-modal { align-items: center; padding: 24px; } .fa-hoja { border-radius: 24px; } }
+@media (prefers-reduced-motion: reduce) { .fa-boton, .fa-hoja, .fa-modal { animation: none; } }
+#fono-dock .fd-fila, #fono-dock .fd-centro, #fono-dock .fd-izq { min-width: 0; }
+/* Celulares angostos: el volumen se vuelve un botón que abre su control encima de la barra */
+@media (max-width: 400px) {
+  #fono-dock .fono-volume-widget { padding: 6px !important; cursor: pointer; }
+  #fono-dock .fono-volume-widget input[type=range] { display: none; }
+  #fono-dock .fono-volume-widget.abierto input[type=range] { display: block; position: absolute; left: 8px; bottom: calc(100% + 8px); width: min(220px, 70vw); padding: 14px 12px; background: #fff; border: 1px solid #e3ebf3; border-radius: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.15); }
+  #fono-dock .fono-evidencia-widget button { padding: 8px 9px; font-size: .78rem; }
+}
