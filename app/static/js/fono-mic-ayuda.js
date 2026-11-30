@@ -125,10 +125,12 @@
     ok.addEventListener('click', validar);
     sincronizar();
   }
-  function mostrarOk(v) { if (!ui) return; const permitido = ajustes.ayuda; ui.ok.hidden = !(v && permitido); ui.chk.checked = !!(v && permitido); }
+  // El botón verde solo tiene sentido en juegos que revisan palabras (los que llaman a vigilarIntento)
+  let usaValidacion = false, quiereOk = false;
+  function mostrarOk(v) { if (!ui) return; if (v && !usaValidacion) { quiereOk = true; return; } const permitido = ajustes.ayuda; ui.ok.hidden = !(v && permitido); ui.chk.checked = !!(v && permitido); }
   function sincronizar() {
     if (!ui) return;
-    ui.chk.parentElement.hidden = !ajustes.ayuda;
+    ui.chk.parentElement.hidden = !ajustes.ayuda || !usaValidacion;
     ui.nota.textContent = (ajustes.ruidoso ? 'El profesional marcó «lugar con ruido». ' : '') + (ajustes.ayuda ? 'Lo validado por el adulto queda registrado para el profesional.' : 'El profesional desactivó la validación del adulto.');
     if (ajustes.ruidoso && ajustes.ayuda) mostrarOk(true);
   }
@@ -144,6 +146,7 @@
   let pendiente = null;
   function vigilarIntento({ palabra = '', alValidar } = {}) {
     montar();
+    if (!usaValidacion) { usaValidacion = true; sincronizar(); if (quiereOk) mostrarOk(true); }
     const yo = { palabra, fn: alValidar, hasta: Infinity };
     pendiente = yo; ui?.ok.classList.add('pendiente');
     return {

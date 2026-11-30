@@ -34,7 +34,10 @@ window.FonoJuegosNuevos = (function(){
  const NOMBRES={burbujas:'burbujas',pitillos:'pitillos',fonemas:'fonemas',pronunciacion5:'pronunciacion_5',praxias:'praxias',imitacion:'imitacion',abc:'abc'};
  const CATEGORIAS={burbujas:'respiracion',pitillos:'respiracion',fonemas:'articulacion',pronunciacion5:'articulacion',praxias:'practica_conmigo',imitacion:'resonancia',abc:'articulacion'};
  let modo,nivel,fonema,indice,avance,activo,ctx,stream,analyser,raf,ultimoUmbral,completado;
- let praxiasTipo='movimientos',praxiasLetra='',grabacionEnCurso=false;
+ let praxiasTipo='movimientos',praxiasLetra='',praxiasCat='',grabacionEnCurso=false,videoPraxia=null,hechasPraxia=[];
+ const NP=()=>window.FonoNinoPraxias;
+ // Ejercicios del tipo elegido; el nivel suma repeticiones (nivel 2: +1, nivel 3: +2)
+ function ejerciciosPraxia(){const n=NP();if(!n||!praxiasCat)return [];return n.ejercicios(praxiasCat).map(e=>({kind:'praxia',ej:{...e,reps:e.reps+Math.max(0,(nivel||1)-1)},child:e.nino,adult:e.adulto}));}
  const $=id=>document.getElementById(id);
  function texto(t){$('fono-status').textContent=t;}
  function dibuja(html){$('fono-visual').innerHTML=html;}
@@ -48,7 +51,7 @@ window.FonoJuegosNuevos = (function(){
  function cambiarNivel(n){nivel=n;document.querySelectorAll('#fono-niveles button').forEach(b=>b.classList.toggle('activo',+b.dataset.nivel===nivel));reiniciar();}
  function cambiarFonema(f){if(!DATA[f])return;fonema=f;document.querySelectorAll('#fono-fonemas button').forEach(b=>b.classList.toggle('activo',b.textContent===f));reiniciar();}
  async function grabar(){return window.FonoEvidencia?.iniciar() || false;}
- function lista(){return modo==='abc'?ABC:modo==='imitacion'?IMITAR:modo==='praxias'?(praxiasTipo==='movimientos'?PRAXIAS.filter(x=>x.kind==='move'):PRAXIAS.filter(x=>x.kind==='letter'&&x.letter===praxiasLetra)):DATA[fonema];}
+ function lista(){return modo==='abc'?ABC:modo==='imitacion'?IMITAR:modo==='praxias'?(praxiasTipo==='movimientos'?ejerciciosPraxia():PRAXIAS.filter(x=>x.kind==='letter'&&x.letter===praxiasLetra)):DATA[fonema];}
  function objetivo(){return [0,5,9,13][nivel];}
  function limpiarAudio(){activo=false;if(raf)cancelAnimationFrame(raf);raf=0;stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close();ctx=null;}
  async function iniciarMic(){
@@ -67,15 +70,16 @@ window.FonoJuegosNuevos = (function(){
  function iniciarSoplo(){if(activo)return; if(modo==='burbujas')dibuja('<div class="fono-ilustracion">🫧</div>'); else dibuja('<div class="fono-pitillo" aria-hidden="true">🥤</div><div id="fono-copito" class="fono-copito">☁️</div><div class="fono-meta">🏁</div>'); botones([['⏹️ Terminar intento','stop','secundario']],(_,a)=>{if(a==='stop'){limpiarAudio();terminar();}}); iniciarMic();}
  function mostrarReto(){
    const items=lista(), item=items[indice];
-   if(!item){if(modo==='praxias'&&praxiasTipo==='letras'&&!praxiasLetra){mostrarElegirLetra();return;}return terminar();}
+   if(!item){if(modo==='praxias'&&praxiasTipo==='letras'&&!praxiasLetra){mostrarElegirLetra();return;}if(modo==='praxias'&&praxiasTipo==='movimientos'&&!praxiasCat){mostrarElegirTipoPraxia();return;}return terminar();}
    progreso(indice, items.length);
    if(modo==='praxias') return mostrarPraxia(item, items.length);
    if(modo==='imitacion') return mostrarImitacion(item, items.length);
    return mostrarPronunciacion(item, items.length);
  }
- function seleccionarPraxias(tipo, letra=''){
+ function seleccionarPraxias(tipo, letra='', cat=''){
    if(grabacionEnCurso){texto('Primero guarda el audio del sonido actual.');return;}
-   praxiasTipo=tipo;praxiasLetra=letra;indice=0;completado=false;
+   videoPraxia?.destruir();videoPraxia=null;
+   praxiasTipo=tipo;praxiasLetra=letra;praxiasCat=tipo==='movimientos'?cat:'';indice=0;completado=false;hechasPraxia=[];
    document.querySelectorAll('#fono-fonemas button[data-tipo]').forEach(b=>b.classList.toggle('activo',b.dataset.tipo===tipo));
    document.querySelectorAll('#fono-fonemas button[data-letra]').forEach(b=>b.classList.toggle('activo',b.dataset.letra===letra));
    if(tipo==='letras'&&!letra)mostrarElegirLetra();else mostrarReto();
@@ -86,6 +90,13 @@ window.FonoJuegosNuevos = (function(){
    dibuja(`<div class="fono-pronuncia-card fono-elige-card"><div class="fono-elige-mano animar">${icono('arrastrar',56)}</div><div class="fono-elige-letra">${letras.map(l=>`<button type="button" data-elige="${l}" aria-label="Letra ${l}">${bocaAnimada(l,64)}<span>${l}</span></button>`).join('')}</div></div>`);
    document.querySelectorAll('[data-elige]').forEach(b=>b.addEventListener('click',()=>seleccionarPraxias('letras',b.dataset.elige)));
    texto('👆 Toca una boca para elegir la letra.');botones([]);
+ }
+ function mostrarElegirTipoPraxia(){
+   progreso(0,1);$('fono-palabra').textContent='';
+   const n=NP(); if(!n){texto('No se pudo cargar el video de praxias.');return;}
+   dibuja(`<div class="fono-pronuncia-card fono-elige-tipo"><div class="fono-elige-mano animar">${icono('arrastrar',48)}</div><div class="fono-tipos-praxia">${n.TIPOS.map(t=>`<button type="button" data-tipo-praxia="${t.id}" style="--c:${t.color};--s:${t.suave}" aria-label="${t.titulo}"><span class="fono-tipo-img">${n.miniatura(n.ejercicios(t.id)[0],120)}</span><strong>${t.nombre}</strong><small>${n.ejercicios(t.id).length} videos</small></button>`).join('')}</div></div>`);
+   document.querySelectorAll('[data-tipo-praxia]').forEach(b=>b.addEventListener('click',()=>seleccionarPraxias('movimientos','',b.dataset.tipoPraxia)));
+   texto('👆 Toca un niño para elegir qué mover.');botones([]);
  }
  function iniciarSelectorPraxias(){
    const caja=$('fono-fonemas');caja.classList.add('fono-selector-praxias');
@@ -100,15 +111,18 @@ window.FonoJuegosNuevos = (function(){
      const b=document.createElement('button');b.type='button';b.dataset.letra=letra;b.textContent=letra;
      b.addEventListener('click',()=>seleccionarPraxias('letras',letra));letras.appendChild(b);
    });
-   caja.append(tabs,letras);
+   const cats=document.createElement('div');cats.className='fono-praxias-letras fono-praxias-cats';
+   (NP()?.TIPOS||[]).forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.cat=t.id;b.style.setProperty('--c',t.color);b.style.setProperty('--s',t.suave);b.innerHTML=`<span class="fono-cat-mini">${NP().miniatura(NP().ejercicios(t.id)[0],34)}</span>${t.nombre}`;b.addEventListener('click',()=>seleccionarPraxias('movimientos','',t.id));cats.appendChild(b);});
+   caja.append(tabs,letras,cats);
    function actualizar(){
-     letras.hidden=praxiasTipo!=='letras';
+     letras.hidden=praxiasTipo!=='letras';cats.hidden=praxiasTipo!=='movimientos'||!praxiasCat;
+     cats.querySelectorAll('button').forEach(b=>b.classList.toggle('activo',b.dataset.cat===praxiasCat));
      tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('activo',b.dataset.tipo===praxiasTipo));
      letras.querySelectorAll('button').forEach(b=>b.classList.toggle('activo',b.dataset.letra===praxiasLetra));
    }
    const _anterior=seleccionarPraxias;
-   seleccionarPraxias=(tipo,letra='')=>{
-     _anterior(tipo,letra); actualizar();
+   seleccionarPraxias=(tipo,letra='',cat='')=>{
+     _anterior(tipo,letra,cat); actualizar();
    };
    actualizar();
  }
@@ -116,17 +130,29 @@ window.FonoJuegosNuevos = (function(){
    if(completado)return;
    if(grabacionEnCurso){texto('Primero toca «⏹ Guardar audio».');return;}
    completado=true;botones([]);texto('Guardando este intento...');
-   const total=lista().length,hechos=Math.min(total,indice);
-   const notas=praxiasTipo==='letras'?'Práctica del sonido '+praxiasLetra+' con modelo humano en vídeo; grabación para revisión médica.':'Movimientos de boca realizados por imitación, sin exigir grabación.';
+   const total=lista().length,hechos=Math.min(total,indice);progreso(hechos,total);
+   const tipoP=NP()?.tipo(praxiasCat);
+   const notas=praxiasTipo==='letras'?'Práctica del sonido '+praxiasLetra+' con modelo humano en vídeo; grabación para revisión médica.':`${tipoP?tipoP.titulo:'Praxias'} (nivel ${nivel}): ${hechos} de ${total} ejercicios por imitación del video${hechasPraxia.length?' — '+hechasPraxia.join(', '):''}. Sin exigir grabación; revisar la ejecución en sesión.`;
    try{
-     const audioUrl=audiosPraxias.filter(Boolean).slice(-1)[0]||'';audiosPraxias=[];await guardarResultadoJuego('practica_conmigo','praxias',hechos,total,hechos>=total,Math.round(100*hechos/Math.max(1,total)),1,{notas,requiereRevisionAudio:praxiasTipo==='letras',audioUrl});
+     const audioUrl=audiosPraxias.filter(Boolean).slice(-1)[0]||'';audiosPraxias=[];await guardarResultadoJuego('practica_conmigo',praxiasTipo==='movimientos'&&praxiasCat?'praxias_'+praxiasCat:'praxias',hechos,total,hechos>=total,Math.round(100*hechos/Math.max(1,total)),1,{notas,requiereRevisionAudio:praxiasTipo==='letras',audioUrl});
+     if(praxiasTipo==='movimientos'&&NP()){const son=NP().EJERCICIOS.find(e=>e.id==='sonrisa');dibuja(`<div class="fono-pronuncia-card fono-praxia-video fono-praxia-fin" style="--c:${tipoP?.color||'#2bb673'};--s:${tipoP?.suave||'#e8f8ef'}"><div class="fono-praxia-estrellas">${icono('estrella',64)}${icono('estrella',80)}${icono('estrella',64)}</div><div class="fono-praxia-fin-nino">${NP().svg(son,1.1,{tam:220})}</div><strong>${tipoP?tipoP.nombre:''}: ${hechos} de ${total}</strong></div>`);}
      texto('✅ ¡Muy bien! Intento guardado.');
-     botones([['🔁 Hacer otra actividad','otra']],()=>{completado=false;praxiasLetra='';seleccionarPraxias(praxiasTipo);});
+     botones([['🔁 Otro tipo de praxia','otra']],()=>{completado=false;praxiasLetra='';seleccionarPraxias(praxiasTipo);});
    }catch(e){completado=false;texto('No se guardó. Vuelve a intentarlo.');botones([['💾 Guardar','otra']],()=>terminarPraxia());}
  }
  function mostrarPraxia(item,total){
    $('fono-palabra').textContent='';
    const ayuda=document.querySelector('.fono-guia-nueva p');if(ayuda)ayuda.textContent=item.adult;
+   if(item.kind==='praxia'){
+      const t=NP().tipo(item.ej.tipo);
+      videoPraxia?.destruir();
+      dibuja(`<div class="fono-pronuncia-card fono-praxia-video" style="--c:${t.color};--s:${t.suave}"><div class="fono-praxia-tipo">${t.nombre}</div><div id="fono-video-praxia"></div><div class="fono-praxia-pasos"><span class="paso activo" id="paso-mira">${icono('ojos',30)}<b>1</b></span><span class="flecha">→</span><span class="paso" id="paso-haz">${icono('boca_sonrisa',30)}<b>2</b></span><span class="flecha">→</span><span class="paso" id="paso-listo">${icono('estrella',30)}<b>3</b></span></div><div class="fono-movimiento-leyenda"><strong>${item.ej.nombre}</strong></div><a class="fono-praxia-descarga" href="/static/media/praxias/${item.ej.tipo}-${item.ej.id}.mp4" download>⬇ Descargar video (para el adulto)</a></div>`);
+      texto(`👀 Mira el video y hazlo igual · ${indice+1} de ${total}`);
+      const listo=()=>{document.getElementById('paso-haz')?.classList.add('activo');texto('🙌 ¡Ahora tú! Hazlo como el niño del video.');};
+      videoPraxia=NP().video($('fono-video-praxia'),item.ej,{autoplay:true,voz:true,alTerminar:listo});
+      botones([['✅ ¡Lo hice!','hecho']],()=>{document.getElementById('paso-listo')?.classList.add('activo');hechasPraxia.push(item.ej.nombre);try{window.reproducirSonidoExito?.();}catch(_){} videoPraxia?.destruir();videoPraxia=null;setTimeout(()=>siguiente(),350);});
+      return;
+   }
    if(item.kind==='move'){
       dibuja(`<div class="fono-pronuncia-card fono-movimiento"><div class="fono-boca-animada gesto-${item.shape}" role="img" aria-label="Demostración de ${item.child}"><span class="fono-ojos"><i></i><i></i></span><span class="fono-mejilla izq"></span><span class="fono-mejilla der"></span><span class="fono-labio"><i></i></span><span class="fono-aire">〰</span></div><div class="fono-movimiento-leyenda"><span>${item.emoji}</span><strong>${item.child}</strong></div><p class="fono-mini-ayuda">Mira la boca. ¡Tú también puedes!</p></div>`);
       texto(`👀 Movimiento ${indice+1} de ${total}.`);
@@ -268,6 +294,6 @@ window.FonoJuegosNuevos = (function(){
  function siguiente(){indice++;if(indice>=lista().length){if(modo==='praxias')terminarPraxia();else terminar();return;}mostrarReto();}
  async function terminar(){if(completado)return;completado=true;limpiarAudio();texto('✅ ¡Muy bien! Guardando tu actividad...');botones([]);const total=(modo==='burbujas'||modo==='pitillos')?objetivo():lista().length;const pasos=(modo==='burbujas'||modo==='pitillos')?Math.min(avance,total):Math.min(indice,total);let detalleVoz={};if(voz){try{detalleVoz=await voz.finalizar();}catch(_){} } const logradas=registroPalabras.filter(r=>r.logrado).length; const resumen=registroPalabras.length?(' Palabras: '+registroPalabras.map(r=>`${r.palabra} ${r.logrado?'✔':'✘'} (${r.intentos} intento${r.intentos===1?'':'s'}${r.escuchado.length?', se escuchó: '+r.escuchado.join(' / '):''})`).join('; ')+`. Logradas ${logradas}/${registroPalabras.length}.`):''; const notas=`Actividad ${modo}.${['fonemas','pronunciacion5'].includes(modo)?' Fonema '+fonema+'.':''} Nivel ${nivel}.${resumen} Registro para revisión profesional; no es calificación clínica.`;try{const _=await guardarResultadoJuego(CATEGORIAS[modo],NOMBRES[modo],pasos,total,pasos>=total,Math.min(100,Math.round((pasos/Math.max(1,total))*100)),nivel,{notas,requiereRevisionAudio:true,audioUrl:detalleVoz.audioUrl||'',audioTranscripcion:detalleVoz.audioTranscripcion||''});texto('⭐ Actividad guardada.');}catch(e){completado=false;texto('No pude guardar. Inténtalo otra vez.');console.warn(e);botones([['💾 Guardar otra vez','save'],['🔁 Repetir','retry']],(_,a)=>a==='save'?terminar():reiniciar());return;} botones([['🔁 Volver a jugar','retry']],()=>reiniciar());}
  function reiniciar(){completado=false;avance=0;indice=0;limpiarAudio();try{voz?.cancelar();}catch(_){} voz=null;registroPalabras=[];panelEscucha('','');const ayuda = document.querySelector('.fono-guia-nueva p');if(ayuda) ayuda.textContent='Muestra el dibujo y ayuda a escuchar. El niño puede señalar si todavía no lee. No fuerces la respiración ni la voz. La evaluación corresponde al profesional.';$('fono-palabra').textContent='';if(modo==='burbujas'||modo==='pitillos'){$('fono-consigna').textContent='👃 Toma aire y luego sopla suave.';dibuja(modo==='burbujas'?'<span class="fono-ilustracion">🫧</span>':'<div class="fono-pitillo" aria-hidden="true">🥤</div><div id="fono-copito" class="fono-copito">☁️</div><div class="fono-meta">🏁</div>');progreso(0,objetivo());botones([['▶️ Empezar','empezar']],()=>iniciarSoplo());texto('Toca empezar para jugar.');}else{$('fono-consigna').textContent=modo==='praxias'?'👄 Elige: mover la boca o practicar una letra':'👀 Mira · 👂 Escucha · 👄 Di';if(modo==='praxias'&&praxiasTipo==='letras'&&!praxiasLetra){mostrarElegirLetra();}else{mostrarReto();}}}
- function iniciar(m){modo=m;nivel=Math.max(1,Math.min(3,parseInt(new URLSearchParams(location.search).get('nivel')||'1',10)||1));fonema=(new URLSearchParams(location.search).get('fonema')||'M').toUpperCase();if(!DATA[fonema])fonema='M';$('fono-titulo').textContent=TITULOS[m];document.querySelectorAll('#fono-niveles button').forEach(b=>b.addEventListener('click',()=>cambiarNivel(+b.dataset.nivel)));if(['fonemas','pronunciacion5'].includes(m)){for(const f of Object.keys(DATA)){const b=document.createElement('button');b.type='button';b.textContent=f;b.addEventListener('click',()=>cambiarFonema(f));$('fono-fonemas').appendChild(b);}document.querySelectorAll('#fono-fonemas button').forEach(b=>b.classList.toggle('activo',b.textContent===fonema));}if($('fono-niveles')){$('fono-niveles').hidden=!['burbujas','pitillos'].includes(m);}if(m==='praxias'){const params=new URLSearchParams(location.search);if(params.has('fonema')&&['M','P','S','G','R','RR','A','B','C','D'].includes(fonema)){praxiasTipo='letras';praxiasLetra=fonema;}iniciarSelectorPraxias();}cambiarNivel(nivel);}
+ function iniciar(m){modo=m;nivel=Math.max(1,Math.min(3,parseInt(new URLSearchParams(location.search).get('nivel')||'1',10)||1));fonema=(new URLSearchParams(location.search).get('fonema')||'M').toUpperCase();if(!DATA[fonema])fonema='M';$('fono-titulo').textContent=TITULOS[m];document.querySelectorAll('#fono-niveles button').forEach(b=>b.addEventListener('click',()=>cambiarNivel(+b.dataset.nivel)));if(['fonemas','pronunciacion5'].includes(m)){for(const f of Object.keys(DATA)){const b=document.createElement('button');b.type='button';b.textContent=f;b.addEventListener('click',()=>cambiarFonema(f));$('fono-fonemas').appendChild(b);}document.querySelectorAll('#fono-fonemas button').forEach(b=>b.classList.toggle('activo',b.textContent===fonema));}if($('fono-niveles')){$('fono-niveles').hidden=!['burbujas','pitillos'].includes(m);}if(m==='praxias'){const params=new URLSearchParams(location.search);if(params.has('fonema')&&['M','P','S','G','R','RR','A','B','C','D'].includes(fonema)){praxiasTipo='letras';praxiasLetra=fonema;}const tp=params.get('tipo');if(tp&&NP()?.tipo(tp)){praxiasTipo='movimientos';praxiasCat=tp;}iniciarSelectorPraxias();}cambiarNivel(nivel);}
  return {iniciar};
 })();
